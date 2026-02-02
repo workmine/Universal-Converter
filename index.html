@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Converter | Professional Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #10b981; 
+            --primary-hover: #059669;
+            --bg-gradient: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+            --glass-bg: rgba(255, 255, 255, 0.96);
+            --text-dark: #1f2937;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+        }
+
+        .converter-card {
+            background: var(--glass-bg);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            width: 90%;
+            max-width: 420px;
+            transition: transform 0.3s ease;
+        }
+
+        .converter-card:hover { transform: translateY(-5px); }
+        h1 { margin-bottom: 10px; font-size: 26px; font-weight: 700; color: #064e3b; }
+        p { color: #6b7280; margin-bottom: 30px; font-size: 15px; }
+
+        select, input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            background-color: white;
+            cursor: pointer;
+            font-family: inherit;
+            color: var(--text-dark);
+            box-sizing: border-box;
+        }
+
+        .file-upload-wrapper { position: relative; margin-bottom: 25px; }
+        input[type="file"] { display: none; }
+
+        .custom-file-upload {
+            border: 2px dashed #a7f3d0;
+            display: block;
+            padding: 30px;
+            border-radius: 16px;
+            cursor: pointer;
+            background-color: #ecfdf5;
+            transition: all 0.3s;
+        }
+
+        .custom-file-upload:hover { border-color: var(--primary-color); background-color: #d1fae5; }
+        .upload-icon { font-size: 32px; margin-bottom: 10px; display: block; color: var(--primary-color); }
+        #file-name { font-weight: 500; color: #047857; }
+
+        .convert-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .convert-btn:hover { background-color: var(--primary-hover); transform: translateY(-2px); }
+        .label-text { text-align: left; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: #065f46; }
+    </style>
+</head>
+<body>
+
+    <div class="converter-card">
+        <h1>♻️ Universal Converter</h1>
+        <p>Convert, Protect, Compress, or Resize.</p>
+
+        <form action="/upload" method="post" enctype="multipart/form-data" id="convertForm">
+            
+            <div class="file-upload-wrapper">
+                <label for="file-upload" class="custom-file-upload" id="drop-area">
+                    <span class="upload-icon">📁</span>
+                    <span id="file-name">Click to Select File</span>
+                </label>
+                <input id="file-upload" type="file" name="file" required>
+            </div>
+
+            <div class="label-text">Select Action:</div>
+            <select name="format" id="formatSelect">
+                <optgroup label="PDF Tools">
+                    <option value="protect">🔒 Protect PDF (Add Password)</option>
+                    <option value="docx">Convert PDF to Word</option>
+                    <option value="jpg">Convert PDF to JPG</option>
+                    <option value="txt">Extract Text</option>
+                </optgroup>
+                <optgroup label="PowerPoint (PPTX)">
+                    <option value="pdf">Convert to PDF</option>
+                    <option value="docx">Convert to Word (Extract Text)</option>
+                </optgroup>
+                <optgroup label="Images">
+                    <option value="png">PNG Image</option>
+                    <option value="jpg">JPG Image</option>
+                    <option value="pdf">PDF Document</option>
+                    <option value="docx">Word Document</option>
+                </optgroup>
+                <optgroup label="Word Documents">
+                    <option value="pdf">PDF Document</option>
+                    <option value="jpg">JPG Image</option>
+                </optgroup>
+                <optgroup label="Data">
+                    <option value="json">JSON</option>
+                    <option value="xlsx">Excel</option>
+                </optgroup>
+            </select>
+
+            <div id="password-container">
+                <div class="label-text">Set Password (For PDF Protection):</div>
+                <input type="password" name="password" placeholder="Enter password here (Optional for others)">
+            </div>
+
+            <div class="label-text">Advanced Size Options:</div>
+            <select name="size_mode">
+                <option value="none">Normal (No Change)</option>
+                <option value="compress">📉 Compress File (Smaller Size)</option>
+                <option value="add_1mb">📈 Increase Size (+1 MB)</option>
+                <option value="add_5mb">📈 Increase Size (+5 MB)</option>
+            </select>
+
+            <button type="submit" class="convert-btn" id="submitBtn">Start Process</button>
+        </form>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('file-upload');
+        const fileNameDisplay = document.getElementById('file-name');
+        const form = document.getElementById('convertForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const dropArea = document.getElementById('drop-area');
+
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files.length > 0) {
+                fileNameDisplay.textContent = this.files[0].name;
+                dropArea.style.borderColor = '#10b981';
+                dropArea.style.backgroundColor = '#d1fae5';
+            }
+        });
+
+        form.addEventListener('submit', function() {
+            submitBtn.textContent = "Processing...";
+            submitBtn.style.opacity = "0.8";
+            submitBtn.style.cursor = "wait";
+        });
+    </script>
+
+</body>
+</html>
